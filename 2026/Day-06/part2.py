@@ -1,5 +1,7 @@
 from collections import defaultdict, deque
+from time import time
 
+start = time()
 links = defaultdict(set)
 with open("input.txt", "r") as f:
     for line in f.readlines():
@@ -16,12 +18,12 @@ def distance(s, t):
     q = deque([(s, 0)])
     while q:
         c, d = q.popleft()
-        if c in seen:
-            continue
         if c == t:
             return d
-        seen.add(c)
         for n in links[c]:
+            if n in seen:
+                continue
+            seen.add(n)
             q.append((n, d+1))
 
 def trouver_target(pts, ds):
@@ -36,7 +38,12 @@ def trouver_target(pts, ds):
 
 target = 2026
 starts = [1, 2, 3]
-distances = [distance(s, target) for s in starts]
 startcoordinates = [(47, 30), (29, 59), (56, 35)]
+distances = [distance(s, target) for s in starts]
+
+min_distance_index = distances.index(min(distances))
+startcoordinates = [startcoordinates[min_distance_index]] + startcoordinates[:min_distance_index] + startcoordinates[min_distance_index + 1:]
+starts = [starts[min_distance_index]] + starts[:min_distance_index] + starts[min_distance_index + 1:]
+distances = [distances[min_distance_index]] + distances[:min_distance_index] + distances[min_distance_index + 1:]
 
 print(trouver_target(startcoordinates, distances))
